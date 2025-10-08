@@ -1,0 +1,165 @@
+### Options
+hosts:
+  - "localhost"
+
+loglevel: info
+log_rotate_size: 10485760
+log_rotate_count: 1
+
+listen:
+  -
+    port: 5222
+    ip: "::"
+    module: ejabberd_c2s
+    max_stanza_size: 262144
+    shaper: c2s_shaper
+    access: c2s
+  -
+    port: 5269
+    ip: "::"
+    module: ejabberd_s2s_in
+    max_stanza_size: 524288
+  -
+    port: 5280
+    ip: "::"
+    module: ejabberd_http
+    request_handlers:
+      "/api": mod_http_api
+      "/admin": ejabberd_web_admin
+      "/captcha": ejabberd_captcha
+      "/bosh": mod_bosh
+      "/upload": mod_http_upload
+      "/ws": ejabberd_http_ws
+
+## Authentication
+auth_method: internal
+auth_password_format: scram
+
+## Database
+sql_type: mysql
+sql_server: "mysql"
+sql_database: "ejabberd"
+sql_username: "ejabberd"
+sql_password: "ejabberd123"
+sql_pool_size: 5
+sql_port: 3306
+
+## Modules
+modules:
+  mod_adhoc: {}
+  mod_admin_extra: {}
+  mod_announce:
+    access: announce
+  mod_blocking: {}
+  mod_caps: {}
+  mod_carboncopy: {}
+  mod_client_state: {}
+  mod_configure: {}
+  mod_disco: {}
+  mod_last: {}
+  mod_mam:
+    assume_mam_usage: true
+    default: always
+    db_type: sql
+    cache_size: 1000
+    cache_life_time: 3600
+  mod_muc:
+    host: "conference.@HOST@"
+    access:
+      - allow
+    access_admin:
+      - allow: admin
+    access_create: muc_create
+    access_persistent: muc_create
+    default_room_options:
+      allow_subscription: true
+      persistent: true
+      mam: true
+      public: true
+      public_list: true
+      allow_user_invites: true
+      allow_voice_requests: true
+      voice_request_min_interval: 30
+      max_users: 500
+    ram_db_type: sql
+  mod_muc_admin: {}
+  mod_offline:
+    access_max_user_messages: max_user_offline_messages
+  mod_ping: {}
+  mod_privacy: {}
+  mod_private: {}
+  mod_pubsub:
+    access_createnode: pubsub_createnode
+    ignore_pep_from_offline: true
+    last_item_cache: false
+    plugins:
+      - "flat"
+      - "pep"
+    force_node_config:
+      "eu.siacs.conversations.axolotl.*":
+        access_model: whitelist
+  mod_push: {}
+  mod_push_keepalive: {}
+  mod_roster:
+    versioning: true
+  mod_shared_roster: {}
+  mod_stream_mgmt:
+    resume_timeout: 3600
+  mod_vcard: {}
+  mod_version: {}
+  mod_http_upload:
+    docroot: "/var/www/upload"
+    put_url: "https://@HOST@:5443/upload"
+    get_url: "https://@HOST@:5443/upload"
+    max_size: 104857600  # 100MB in bytes
+    access: local
+
+## Shaper
+shaper:
+  normal: 1000
+  fast: 50000
+
+## Access Rules
+access_rules:
+  local:
+    - allow: local
+  c2s:
+    - deny: blocked
+    - allow: all
+  announce:
+    - allow: admin
+  muc_create:
+    - allow: local
+  pubsub_createnode:
+    - allow: local
+  register:
+    - allow: all
+  s2s:
+    - allow: all
+
+## Registration
+registration_timeout: 600
+
+## Administration
+api_permissions:
+  "admin access":
+    who:
+      access:
+        allow:
+          acl: admin
+      oauth:
+        scope: "ejabberd:admin"
+        access:
+          allow:
+            acl: admin
+    what:
+      - "*"
+      - "!stop"
+      - "!start"
+
+acl:
+  admin:
+    user:
+      - "admin@localhost"
+  local:
+    user_regexp: ""
