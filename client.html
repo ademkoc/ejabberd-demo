@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>XMPP Chat</title>
+    <script src="strophe.umd.min.js"></script>
+    <style>
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        .messages { height: 400px; overflow-y: auto; border: 1px solid #ccc; margin: 10px 0; padding: 10px; }
+        .message { margin: 5px 0; }
+        .sent { text-align: right; color: blue; }
+        .received { text-align: left; color: green; }
+        .controls { margin-top: 10px; }
+        .status { color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="loginForm">
+            <input type="text" id="username" placeholder="Username">
+            <input type="password" id="password" placeholder="Password">
+            <button onclick="connect()">Connect</button>
+        </div>
+
+        <div id="chatForm" style="display:none">
+            <div class="messages" id="messages"></div>
+            <div class="controls">
+                <input type="text" id="recipient" placeholder="Recipient (without @localhost)">
+                <input type="text" id="messageInput" placeholder="Type your message">
+                <button onclick="sendMessage()">Send</button>
+                <button onclick="disconnect()">Disconnect</button>
+            </div>
+        </div>
+
+        <div id="status" class="status"></div>
+    </div>
+
+    <script>
+        let connection = null;
+
+        function connect() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const service = 'ws://localhost:5280/ws';
+
+            connection = new Strophe.Connection(service);
+
+            connection.connect(username + '@localhost', password, (status) => {
+                if (status === Strophe.Status.CONNECTING) {
+                    showStatus('Connecting...');
+                } else if (status === Strophe.Status.CONNFAIL) {
+                    showStatus('Connection failed');
+                } else if (status === Strophe.Status.DISCONNECTING) {
+                    showStatus('Disconnecting...');
+                } else if (status === Strophe.Status.DISCONNECTED) {
+                    showStatus('Disconnected');
+                    document.getElementById('loginForm').style.display = 'block';
+                    document.getElementById('chatForm').style.display = 'none';
+                } else if (status === Strophe.Status.CONNECTED) {
+                    showStatus('Connected');
+                    document.getElementById('loginForm').style.display = 'none';
+                    document.getElementById('chatForm').style.display = 'block';
+                    
+                    // Set up message handler
+                    connection.addHandler(onMessage, null, 'message', 'chat');
+                    
+                    // Send presence
+                    connection.send($pres());
+                }
+            });
+        }
+
+        function disconnect() {
+            if (connection) {
+                connection.disconnect();
+            }
+        }
+
+        function onMessage(msg) {
+            const from = msg.getAttribute('from');
+            const body = msg.querySelector('body')?.textContent;
+            
+            if (body) {
+                addMessage(from, body, 'received');
+            }
+            
+            return true; // Keep handler active
+        }
+
+        function sendMessage() {
+            if (!connection) return;
+
+            const recipient = document.getElementById('recipient').value;
+            const message = document.getElementById('messageInput').value;
+
+            if (!recipient || !message) {
+                showStatus('Please enter recipient and message');
+                return;
+            }
+
+            const msg = $msg({
+                to: recipient + '@localhost',
+                type: 'chat'
+            }).c('body').t(message);
+
+            connection.send(msg);
+            addMessage('Me', message, 'sent');
+            document.getElementById('messageInput').value = '';
+        }
+
+        function addMessage(from, text, type) {
+            const messages = document.getElementById('messages');
+            const div = document.createElement('div');
+            div.className = `message ${type}`;
+            div.textContent = `${from}: ${text}`;
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function showStatus(text) {
+            document.getElementById('status').textContent = text;
+        }
+
+        // Handle Enter key in message input
+        document.getElementById('messageInput')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -32,10 +32,10 @@ listen:
       "/ws": ejabberd_http_ws
 
 ## Authentication
-auth_method: internal
-auth_password_format: scram
+auth_method: sql
 
 ## Database
+default_db: sql
 sql_type: mysql
 sql_server: "mysql"
 sql_database: "ejabberd"
@@ -144,22 +144,17 @@ registration_timeout: 600
 api_permissions:
   "admin access":
     who:
-      access:
-        allow:
-          acl: admin
-      oauth:
-        scope: "ejabberd:admin"
-        access:
-          allow:
-            acl: admin
+      - oauth:
+          scope: "localhost:admin"
+          access:
+            allow:
+              - acl: admin
+      - ip: "127.0.0.1/8"
+      - acl: admin
     what:
       - "*"
-      - "!stop"
-      - "!start"
 
 acl:
   admin:
     user:
       - "admin@localhost"
-  local:
-    user_regexp: ""

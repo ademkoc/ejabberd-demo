@@ -1,12 +1,12 @@
 services:
   ejabberd:
-    image: ejabberd/ecs:latest
+    image: ejabberd/ecs:25.08
     container_name: ejabberd
     restart: always
     environment:
-      - EJABBERD_ADMIN=admin@chat.local
+      - EJABBERD_ADMIN=admin@localhost
       - EJABBERD_ADMIN_PASSWORD=admin123
-      - EJABBERD_HOSTS=chat.local
+      - EJABBERD_HOSTS=localhost
       - TZ=Europe/Istanbul
     volumes:
       - ./ejabberd/ejabberd.yml:/home/ejabberd/conf/ejabberd.yml
