@@ -7,20 +7,17 @@ log_rotate_size: 10485760
 log_rotate_count: 1
 
 listen:
-  -
-    port: 5222
+  - port: 5222
     ip: "::"
     module: ejabberd_c2s
     max_stanza_size: 262144
     shaper: c2s_shaper
     access: c2s
-  -
-    port: 5269
+  - port: 5269
     ip: "::"
     module: ejabberd_s2s_in
     max_stanza_size: 524288
-  -
-    port: 5280
+  - port: 5280
     ip: "::"
     module: ejabberd_http
     request_handlers:
@@ -64,7 +61,7 @@ modules:
     cache_size: 1000
     cache_life_time: 3600
   mod_muc:
-    host: "conference.@HOST@"
+    host: "conference.localhost"
     access:
       - allow
     access_admin:
@@ -111,7 +108,7 @@ modules:
     docroot: "/var/www/upload"
     put_url: "https://@HOST@:5443/upload"
     get_url: "https://@HOST@:5443/upload"
-    max_size: 104857600  # 100MB in bytes
+    max_size: 104857600 # 100MB in bytes
     access: local
 
 ## Shaper
@@ -121,6 +118,8 @@ shaper:
 
 ## Access Rules
 access_rules:
+  configure:
+    allow: admin
   local:
     - allow: local
   c2s:
@@ -153,8 +152,6 @@ api_permissions:
       - acl: admin
     what:
       - "*"
-
 acl:
   admin:
-    user:
-      - "admin@localhost"
+    user: admin@localhost
