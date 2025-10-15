@@ -1,0 +1,5 @@
+author: "Adem Koç <adem@24saatteis.com>"
+category: "system"
+summary: "This module provides HTTP healthcheck endpoints for monitoring."
+home: "https://github.com/processone/ejabberd-contrib/tree/master/"
+url: "git@github.com:processone/ejabberd-contrib.git"
