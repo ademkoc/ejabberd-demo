@@ -27,6 +27,7 @@ listen:
       "/bosh": mod_bosh
       "/upload": mod_http_upload
       "/ws": ejabberd_http_ws
+      "/healthcheck": mod_health
 
 ## Authentication
 auth_method: sql
@@ -43,6 +44,8 @@ sql_port: 3306
 
 ## Modules
 modules:
+  mod_http_api: {}
+  mod_bosh: {}
   mod_adhoc: {}
   mod_admin_extra: {}
   mod_announce:

@@ -7,15 +7,18 @@ services:
       - EJABBERD_ADMIN=admin@localhost
       - EJABBERD_ADMIN_PASSWORD=admin123
       - EJABBERD_HOSTS=localhost
-      - TZ=Europe/Istanbul
+      - TZ=UTC
+      - CTL_ON_START=register admin localhost admin123 ;
+        registered_users localhost
     volumes:
+      - ./ejabberd/modules:/home/ejabberd/.ejabberd-modules
       - ./ejabberd/ejabberd.yml:/home/ejabberd/conf/ejabberd.yml
       - ./ejabberd/uploads:/var/www/upload
     ports:
-      - "5222:5222"     # XMPP client
-      - "5269:5269"     # XMPP server-to-server
-      - "5280:5280"     # HTTP (BOSH, WS, Upload)
-      - "5443:5443"     # HTTPS (BOSH, WS, Upload)
+      - "5222:5222" # XMPP client
+      - "5269:5269" # XMPP server-to-server
+      - "5280:5280" # HTTP (BOSH, WS, Upload)
+      - "5443:5443" # HTTPS (BOSH, WS, Upload)
     depends_on:
       - mysql
 
@@ -32,4 +35,3 @@ services:
       - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
     ports:
       - "3307:3306"
-
