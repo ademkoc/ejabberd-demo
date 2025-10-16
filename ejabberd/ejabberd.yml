@@ -30,7 +30,10 @@ listen:
       "/healthcheck": mod_health
 
 ## Authentication
-auth_method: sql
+auth_method: external
+extauth_program: "/usr/bin/python3 /etc/ejabberd/jwt_auth.py"
+extauth_pool_size: 1
+auth_use_cache: false
 
 ## Database
 default_db: sql
